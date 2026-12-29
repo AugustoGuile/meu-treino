@@ -1,4 +1,4 @@
-# Meu treino
+# Blue
 
 App pessoal de academia: fichas (A, B, C), treino com cronômetro, cardio e painel.
 Roda direto no navegador, instala no celular e guarda os dados no Supabase (plano gratuito).

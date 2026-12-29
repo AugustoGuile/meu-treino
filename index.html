@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meu treino</title>
+<title>Blue</title>
 <meta name="claude:search" content="Aplicativo pessoal de academia. Você monta fichas de treino (A, B, C) escolhendo exercícios de um catálogo, inicia o treino com cronômetro, marca cada exercício como feito e anota a carga usada. Também registra cardio com tipo, tempo, distância e calorias. O painel mostra dias treinados, metas da semana, evolução de carga e peso corporal. Parecido com um diário de treino ou workout tracker.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#D9480F">
+<meta name="theme-color" content="#08090B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Meu treino">
+<meta name="apple-mobile-web-app-title" content="Blue">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script src="config.js"></script>
@@ -18,23 +18,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: coluna única estreita (celular primeiro), barra de abas fixa embaixo. Laranja = musculação, verde-água = cardio. */
+/* Layout: coluna única estreita (celular primeiro), barra de abas fixa embaixo. Tema escuro único: preto, cinza e azul elétrico = musculação; prata = cardio. */
 :root{
-  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#14202B; --muted:#5B6B7A; --line:#D9DFE5;
-  --treino:#D9480F; --on-treino:#FFFFFF; --cardio:#0B7A75; --on-cardio:#FFFFFF; --cell:#E3E8ED;
+  --bg:#08090B; --surface:rgba(18,21,26,.80); --solid:#12151A; --ink:#E9EDF2; --muted:#8B95A3; --line:#252B34; --cell:#1B2129;
+  --treino:#4C9AFF; --treino-strong:#2B6FF0; --on-treino:#FFFFFF; --glow:rgba(76,154,255,.38);
+  --cardio:#BCC6D4; --on-cardio:#0B0D10; --danger:#FF7B7B;
   --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
-  color-scheme:light;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0F161C; --surface:#17212A; --ink:#E8EEF3; --muted:#93A3B1; --line:#263440;
-  --treino:#FF7A45; --on-treino:#1A0D05; --cardio:#35C4BC; --on-cardio:#04201F; --cell:#202D38; color-scheme:dark;}}
-:root[data-theme="dark"]{
-  --bg:#0F161C; --surface:#17212A; --ink:#E8EEF3; --muted:#93A3B1; --line:#263440;
-  --treino:#FF7A45; --on-treino:#1A0D05; --cardio:#35C4BC; --on-cardio:#04201F; --cell:#202D38; color-scheme:dark;}
 
 *{box-sizing:border-box}
+html{background:var(--bg)}
 html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;padding-bottom:84px}
+body{background:transparent;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;padding-bottom:84px}
+/* fundo: gato de olhos azuis, fixo atrás de tudo */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(fundo.svg) center 62%/min(120vw,1000px) auto no-repeat;opacity:.95;pointer-events:none}
+.card,.tile,nav.tabs{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 h1,h2,h3,p{margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -56,10 +55,11 @@ h3{font-family:var(--display);font-weight:600;font-size:18px;text-transform:uppe
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
 .btn:hover{border-color:var(--muted)}
 .btn:disabled{opacity:.5;cursor:default}
-.btn.primary{background:var(--treino);color:var(--on-treino);border-color:transparent}
+.btn.primary{background:var(--treino-strong);color:var(--on-treino);border-color:transparent;box-shadow:0 0 20px var(--glow)}
+.btn.primary:hover{background:#3B7FFF}
 .btn.cardio{background:var(--cardio);color:var(--on-cardio);border-color:transparent}
 .btn.ghost{background:transparent}
-.btn.danger{color:var(--treino)}
+.btn.danger{color:var(--danger)}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .btn.block{width:100%}
 .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -67,13 +67,13 @@ h3{font-family:var(--display);font-weight:600;font-size:18px;text-transform:uppe
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs .in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:640px}
 nav.tabs button{border:0;background:none;padding:14px 4px 12px;font-weight:600;font-size:14px;color:var(--muted);border-top:3px solid transparent;margin-top:-1px}
-nav.tabs button[aria-current="page"]{color:var(--ink);border-top-color:var(--treino)}
+nav.tabs button[aria-current="page"]{color:var(--treino);border-top-color:var(--treino)}
 nav.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--treino);margin-left:6px;vertical-align:middle}
 
-.timer{font-family:var(--display);font-weight:700;font-size:64px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.hero{padding:14px 16px 12px;border-left:6px solid var(--treino)}
-.hero.stick{position:sticky;top:8px;z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.12)}
-.hero.cardio{border-left-color:var(--cardio)}
+.timer{text-shadow:0 0 28px var(--glow);font-family:var(--display);font-weight:700;font-size:64px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.hero{padding:14px 16px 12px;border-left:6px solid var(--treino);background:linear-gradient(135deg,rgba(76,154,255,.10),transparent 55%),var(--surface)}
+.hero.stick{position:sticky;top:8px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.hero.cardio{border-left-color:var(--cardio);background:linear-gradient(135deg,rgba(188,198,212,.08),transparent 55%),var(--surface)}
 .hero .label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
 .bar{height:8px;border-radius:4px;background:var(--cell);overflow:hidden;margin:14px 0 4px}
 .bar i{display:block;height:100%;background:var(--treino);transition:width .2s}
@@ -82,7 +82,7 @@ nav.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;backgr
 /* exercício durante o treino */
 .ex{display:flex;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
 .ex:first-child{border-top:0}
-.ex input[type=checkbox]{appearance:none;width:28px;height:28px;border:2px solid var(--muted);border-radius:8px;flex:none;display:grid;place-content:center;margin:0;cursor:pointer;background:var(--surface)}
+.ex input[type=checkbox]{appearance:none;width:28px;height:28px;border:2px solid var(--muted);border-radius:8px;flex:none;display:grid;place-content:center;margin:0;cursor:pointer;background:var(--solid)}
 .ex input[type=checkbox]:checked{background:var(--treino);border-color:var(--treino)}
 .ex input[type=checkbox]:checked::after{content:"";width:8px;height:14px;border:solid var(--on-treino);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .ex .mn{flex:1;min-width:0}
@@ -104,11 +104,12 @@ nav.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;backgr
 .editor{padding:4px 16px 16px;border-top:1px solid var(--line)}
 label.f{display:block;font-size:13px;color:var(--muted);font-weight:600}
 .in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px}
-.in:focus{border-color:var(--treino);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--treino) 30%,transparent)}
+.in{color-scheme:dark}
+.in:focus{border-color:var(--treino);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--treino) 35%,transparent)}
 .exe{padding:12px 0;border-bottom:1px solid var(--line)}
 .exe-top{display:flex;gap:8px;align-items:center}
 .tools{display:flex;gap:4px;flex:none}
-.ib{width:44px;height:44px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-size:18px;line-height:1}
+.ib{width:44px;height:44px;border:1px solid var(--line);background:var(--solid);border-radius:8px;font-size:18px;line-height:1}
 .ib:disabled{opacity:.35;cursor:default}
 .nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
 .exe-bar{display:flex;gap:6px;align-items:center;margin-top:10px}
@@ -120,7 +121,7 @@ label.f{display:block;font-size:13px;color:var(--muted);font-weight:600}
 /* painel */
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;min-height:36px}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--treino-strong);color:var(--on-treino);border-color:transparent;box-shadow:0 0 14px var(--glow)}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 @media(min-width:480px){.tiles{grid-template-columns:repeat(3,1fr)}}
 .sumline{font-size:14px;color:var(--muted);margin:-2px 0 0}
@@ -170,7 +171,7 @@ label.f{display:block;font-size:13px;color:var(--muted);font-weight:600}
 .hist .main{flex:1;min-width:0}
 .hist .tt{font-weight:600}
 .hist .hb{display:flex;flex-direction:column;gap:6px;flex:none}
-.skip{color:var(--treino);font-size:13px;font-weight:500}
+.skip{color:var(--danger);font-size:13px;font-weight:500}
 .det{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
 .det li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .det .no{color:var(--muted);text-decoration:line-through}
@@ -181,8 +182,8 @@ select.in{appearance:auto}
 .toast[hidden]{display:none}
 
 /* catálogo de exercícios */
-.sheet{position:fixed;inset:0;background:rgba(10,16,22,.55);z-index:15;display:flex;align-items:flex-end;justify-content:center}
-.panel{background:var(--surface);width:100%;max-width:640px;max-height:88%;border-radius:16px 16px 0 0;display:flex;flex-direction:column}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:15;display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--solid);width:100%;max-width:640px;max-height:88%;border-radius:16px 16px 0 0;display:flex;flex-direction:column}
 .panel header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
 .panel .tools2{padding:0 16px 10px}
 .panel .gchips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
@@ -197,13 +198,13 @@ nav.tabs[hidden]{display:none}
 .top .right{display:flex;gap:10px;align-items:baseline}
 .login{max-width:420px;margin:24px auto 0}
 .login .in{margin:6px 0 14px}
-.login .msg{min-height:20px;margin-bottom:10px;font-size:14px;color:var(--treino)}
+.login .msg{min-height:20px;margin-bottom:10px;font-size:14px;color:var(--danger)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><h1>Meu treino</h1><span class="right"><span class="status" id="status">Carregando…</span><button class="link" id="logout" hidden>Sair</button></span></header>
+  <header class="top"><h1>Blue</h1><span class="right"><span class="status" id="status">Carregando…</span><button class="link" id="logout" hidden>Sair</button></span></header>
   <main id="view"></main>
 </div>
 <nav class="tabs" aria-label="Seções"><div class="in" id="tabs"></div></nav>
